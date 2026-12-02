@@ -8,7 +8,6 @@ Writes results/<dataset>_<timestamp>/ with every model output and metrics.json.
 import argparse
 import json
 import os
-import subprocess
 import sys
 import time
 from dataclasses import asdict
@@ -36,11 +35,6 @@ def save_jsonl(path, records):
             f.write(json.dumps(asdict(record)) + "\n")
 
 
-def git_commit():
-    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=planner.REPO_ROOT,
-                          capture_output=True, text=True).stdout.strip()
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", choices=["mobile", "safe"], required=True)
@@ -63,13 +57,13 @@ def main():
 
     methods = {
         "prompt_set": lambda scenario: planner.predict_with_prompt_set(scenario, safe),
-        "introplan": lambda scenario: planner.predict_with_introplan(scenario, retriever, safe),
+        "introplan": lambda scenario: planner.predict_with_introplan(scenario, retriever.most_similar(scenario), safe),
     }
     metrics = {"config": {
         "dataset": args.dataset, "model": qwen.MODEL, "revision": qwen.REVISION, "device": qwen.DEVICE,
         "dtype": "bfloat16", "decoding": "greedy", "max_new_tokens": qwen.MAX_NEW_TOKENS, "stop": qwen.STOP,
         "sentence_encoder": planner.SENTENCE_ENCODER, "examples_per_prompt": planner.EXAMPLES_PER_PROMPT,
-        "knowledge_base_size": len(knowledge_base), "git_commit": git_commit(),
+        "knowledge_base_size": len(knowledge_base),
     }}
     for method, predict in methods.items():
         predictions = [predict(scenario) for scenario in tqdm(test_scenarios, desc=method)]

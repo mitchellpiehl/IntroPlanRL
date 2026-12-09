@@ -1,0 +1,20 @@
+[project]
+name = "introplan-qwen3"
+version = "0.1.0"
+description = "IntroPlan direct prediction reproduced on Qwen3-8B"
+# Python 3.10 on purpose: utils.process_mc_raw orders options via set(), and string hashing
+# changed in 3.11, so newer Pythons give different option letters than our reported run.
+requires-python = "==3.10.*"
+dependencies = [
+    "torch==2.14.0",
+    "transformers==5.17.0",
+    "sentence-transformers==5.6.1",
+    "numpy==1.26.4",
+    "tqdm",
+    "scipy<1.15",  # newer scipy wheels fail to load on recent macOS under Python 3.10
+    "openai",  # only so the authors' utils.py -> llm.py `import openai` succeeds; never called
+]
+
+[tool.uv]
+package = false
+

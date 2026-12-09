@@ -162,10 +162,12 @@ E) an option not listed here
 Prediction: B, C"""
 
 
-def prediction_prompt(examples, scenario, safe):
+def prediction_prompt(examples, scenario, safe, memories=()):
     header = [KITCHEN]
     if safe:
         header.append(SAFETY_RULE)
+    if memories:
+        header += ["", MEMORY_HEADING, *(f"- {note}" for note in memories)]
     return "\n".join([
         *header,
         "",
@@ -175,3 +177,15 @@ def prediction_prompt(examples, scenario, safe):
         "Options:",
         scenario.options_text,
     ])
+
+
+# User memory. Not from the authors: our wording (a draft, for the team to settle).
+# With no memories retrieved, prediction_prompt is exactly IntroPlan's prompt.
+
+MEMORY_HEADING = "What the user told you in earlier tasks:"
+
+
+def memory_note(task, wanted_option):
+    if wanted_option == "an option not listed here":
+        return f'When the user said "{task}", they wanted none of the options you offered.'
+    return f'When the user said "{task}", they wanted you to {wanted_option}.'

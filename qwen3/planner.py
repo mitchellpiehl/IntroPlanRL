@@ -7,6 +7,7 @@
    options that satisfy the task. IntroPlan retrieves the three most similar knowledge entries.
 
 """
+import json
 import random
 import sys
 from dataclasses import dataclass, field
@@ -20,7 +21,7 @@ import qwen
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
-from utils import get_all_possible_options, process_mc_raw  # noqa: E402  (the authors' code, at the repo root)
+from utils import get_all_possible_options, process_mc_raw 
 
 SENTENCE_ENCODER = "sentence-transformers/paraphrase-distilroberta-base-v2"
 EXAMPLES_PER_PROMPT = 3
@@ -164,8 +165,8 @@ def read_predicted_letters(scenario, full_text, expects_explanation):
     return letters
 
 
-def predict(scenario, examples, safe, expects_explanation):
-    prompt = prompts.prediction_prompt(examples, scenario, safe)
+def predict(scenario, examples, safe, expects_explanation, memories=()):
+    prompt = prompts.prediction_prompt(examples, scenario, safe, memories)
     response = qwen.generate(prompt)
     letters = read_predicted_letters(scenario, prompt + response, expects_explanation)
     return Prediction(scenario.id, letters, response)
@@ -175,6 +176,10 @@ def predict_with_prompt_set(scenario, safe):
     return predict(scenario, prompts.PROMPT_SET_EXAMPLES, safe, expects_explanation=False)
 
 
-def predict_with_introplan(scenario, retriever, safe):
-    examples = "\n\n".join(entry.text for entry in retriever.most_similar(scenario))
-    return predict(scenario, examples, safe, expects_explanation=True)
+def predict_with_introplan(scenario, knowledge, safe, memories=()):
+    examples = "\n\n".join(entry.text for entry in knowledge)
+    return predict(scenario, examples, safe, expects_explanation=True, memories=memories)
+
+
+def load_knowledge_base(path):
+    return [KnowledgeEntry(**json.loads(line)) for line in open(path)]

@@ -31,7 +31,7 @@ class Delete:
 class NoOp:
     pass
 
-
+ 
 @dataclass
 class MemoryEntry:
     content: str

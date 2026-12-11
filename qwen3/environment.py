@@ -17,7 +17,7 @@ from memory import MemoryStore
 from tasks import TaskGenerator, is_unambiguous
 
 LETTERS = "ABCDE"
-
+ 
 
 @dataclass
 class Config:
